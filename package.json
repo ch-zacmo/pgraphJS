@@ -1,0 +1,23 @@
+{
+  "name": "pgraphjs",
+  "version": "1.0.0",
+  "description": "Parametric graphic for JavaScript",
+  "license": "Apache-2.0",
+  "author": "Zacharie Monnet",
+  "type": "commonjs",
+  "main": "dist/pgraph.js",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "build": "node scripts/build.cjs",
+    "check": "node --check src/js/pgraph.js && node --check scripts/build.cjs && node --check eslint.config.js",
+    "lint": "eslint .",
+    "test": "npm run check && npm run lint && node --test",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.0",
+    "eslint": "^10.5.0"
+  }
+}

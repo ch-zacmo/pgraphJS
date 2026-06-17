@@ -1,0 +1,115 @@
+.pgraph {
+  --pgraph-background: #ffffff;
+  --pgraph-border: transparent;
+  --pgraph-border-radius: 0;
+  --pgraph-axis: #30363d;
+  --pgraph-axis-width: 1.5;
+  --pgraph-axis-text: #4b5563;
+  --pgraph-grid: #d8dee6;
+  --pgraph-grid-width: 1;
+  --pgraph-curve: #1264d8;
+  --pgraph-curve-width: 3;
+  --pgraph-point: #ffffff;
+  --pgraph-point-border: #1264d8;
+  --pgraph-point-radius: 6px;
+  --pgraph-point-width: 2;
+  --pgraph-fixed-point: #78828f;
+  --pgraph-focus: #ffb000;
+  --pgraph-focus-width: 3;
+  --pgraph-shadow: none;
+
+  display: block;
+  width: 100%;
+  min-width: 240px;
+  min-height: 180px;
+  background: var(--pgraph-background);
+  border: 1px solid var(--pgraph-border);
+  border-radius: var(--pgraph-border-radius);
+  box-shadow: var(--pgraph-shadow);
+  box-sizing: border-box;
+  color: var(--pgraph-axis);
+  touch-action: none;
+}
+
+.pgraph__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: inherit;
+}
+
+.pgraph__grid line {
+  stroke: var(--pgraph-grid);
+  stroke-width: var(--pgraph-grid-width);
+  vector-effect: non-scaling-stroke;
+}
+
+.pgraph__axes {
+  fill: none;
+  stroke: var(--pgraph-axis);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: var(--pgraph-axis-width);
+  vector-effect: non-scaling-stroke;
+}
+
+.pgraph__graduation line,
+.pgraph__axis-baseline {
+  stroke: var(--pgraph-axis);
+  stroke-linecap: round;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.pgraph__axis-value {
+  fill: var(--pgraph-axis-text);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 11px;
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+}
+
+.pgraph__axis-label {
+  fill: var(--pgraph-axis);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+}
+
+.pgraph__curve {
+  fill: none;
+  stroke: var(--pgraph-curve);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: var(--pgraph-curve-width);
+  vector-effect: non-scaling-stroke;
+}
+
+.pgraph__point {
+  cursor: grab;
+  fill: var(--pgraph-point);
+  r: var(--pgraph-point-radius);
+  stroke: var(--pgraph-point-border);
+  stroke-width: var(--pgraph-point-width);
+  vector-effect: non-scaling-stroke;
+}
+
+.pgraph__point:active {
+  cursor: grabbing;
+}
+
+.pgraph__point:focus-visible {
+  outline: none;
+  stroke: var(--pgraph-focus);
+  stroke-width: var(--pgraph-focus-width);
+}
+
+.pgraph__point--fixed {
+  cursor: default;
+  fill: var(--pgraph-fixed-point);
+  stroke: var(--pgraph-fixed-point);
+}

@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Demo pgraph</title>
+    <link rel="stylesheet" href="./dist/pgraph.css">
+    <style>
+        :root {
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: #f4f7fb;
+            color: #1d2433;
+        }
+
+        main {
+            width: min(94vw, 1180px);
+            margin: 0 auto;
+            padding: 32px;
+        }
+
+        h1 {
+            margin: 0 0 12px;
+            font-size: 2rem;
+        }
+
+        p {
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        .demo {
+            display: grid;
+            gap: 24px;
+            margin-top: 24px;
+        }
+
+        .panel {
+            padding: 20px;
+            border: 1px solid #d8dee9;
+            border-radius: 8px;
+            background: #ffffff;
+            box-shadow: 0 12px 32px rgb(29 36 51 / 12%);
+        }
+
+        #graph {
+            height: 460px;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+            align-items: start;
+        }
+
+        .field {
+            display: grid;
+            gap: 8px;
+        }
+
+        .field--inline {
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .check {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            font-weight: 700;
+        }
+
+        .check input {
+            width: auto;
+        }
+
+        fieldset {
+            display: grid;
+            gap: 12px;
+            margin: 0;
+            padding: 14px;
+            border: 1px solid #d8dee9;
+            border-radius: 8px;
+        }
+
+        legend {
+            padding: 0 6px;
+            font-weight: 700;
+        }
+
+        .controls > fieldset {
+            align-self: stretch;
+        }
+
+        .control-stack {
+            display: grid;
+            gap: 12px;
+        }
+
+        label {
+            font-weight: 700;
+        }
+
+        select,
+        input,
+        textarea {
+            width: 100%;
+            box-sizing: border-box;
+            font: inherit;
+        }
+
+        select,
+        input[type="number"],
+        input[type="text"] {
+            padding: 8px 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            background: #ffffff;
+            color: inherit;
+        }
+
+        output {
+            display: block;
+            padding: 10px 12px;
+            border-radius: 6px;
+            background: #eef2ff;
+            font-weight: 700;
+        }
+
+        button {
+            padding: 10px 16px;
+            border: 0;
+            border-radius: 6px;
+            background: #2563eb;
+            color: #ffffff;
+            cursor: pointer;
+            font: inherit;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .button-row {
+            display: grid;
+            gap: 10px;
+        }
+
+        pre {
+            overflow: auto;
+            margin: 18px 0 0;
+            padding: 14px;
+            border-radius: 8px;
+            background: #111827;
+            color: #e5e7eb;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 760px) {
+            main {
+                padding: 24px 16px;
+            }
+
+            .controls {
+                grid-template-columns: 1fr;
+            }
+
+            #graph {
+                height: 300px;
+            }
+        }
+
+        @media (min-width: 761px) and (max-width: 1040px) {
+            .controls {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>pgraphJS</h1>
+        <p>Deplacez les points de controle pour modifier la courbe, puis testez l'evaluation d'une valeur X.</p>
+
+        <section class="demo" aria-label="Demonstration pgraph">
+            <div class="panel">
+                <div id="graph"></div>
+            </div>
+
+            <aside class="panel controls">
+                <fieldset>
+                    <legend>Axes</legend>
+
+                    <div class="field field--inline">
+                        <div class="field">
+                            <label for="min-x">Min X</label>
+                            <input id="min-x" type="number" step="1" value="0">
+                        </div>
+
+                        <div class="field">
+                            <label for="max-x">Max X</label>
+                            <input id="max-x" type="number" step="1" value="100">
+                        </div>
+                    </div>
+
+                    <div class="field field--inline">
+                        <div class="field">
+                            <label for="min-y">Min Y</label>
+                            <input id="min-y" type="number" step="1" value="0">
+                        </div>
+
+                        <div class="field">
+                            <label for="max-y">Max Y</label>
+                            <input id="max-y" type="number" step="1" value="100">
+                        </div>
+                    </div>
+
+                    <div class="field field--inline">
+                        <div class="field">
+                            <label for="label-x">Label X</label>
+                            <input id="label-x" type="text" value="Temps">
+                        </div>
+
+                        <div class="field">
+                            <label for="label-y">Label Y</label>
+                            <input id="label-y" type="text" value="Valeur">
+                        </div>
+                    </div>
+
+                    <label class="check" for="show-minmax">
+                        <input id="show-minmax" type="checkbox" checked>
+                        Afficher min/max
+                    </label>
+
+                    <label class="check" for="axis-graduation">
+                        <input id="axis-graduation" type="checkbox" checked>
+                        Afficher la graduation
+                    </label>
+
+                    <div class="field">
+                        <label for="axis-resolution">Resolution axe</label>
+                        <input id="axis-resolution" type="number" min="0" step="1" value="25">
+                    </div>
+                </fieldset>
+
+                <fieldset>
+                    <legend>Courbe et evaluation</legend>
+
+                    <div class="control-stack">
+                        <div class="field">
+                            <label for="curve">Type de courbe</label>
+                            <select id="curve">
+                                <option value="linear">Linear</option>
+                                <option value="step">Step</option>
+                                <option value="bezier">Bezier</option>
+                                <option value="smooth" selected>Smooth</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="x-value">Valeur X: <span id="x-label">42</span></label>
+                            <input id="x-value" type="range" min="0" max="100" step="1" value="42">
+                        </div>
+
+                        <output id="evaluation" for="x-value">Y = 0</output>
+                    </div>
+                </fieldset>
+
+                <fieldset>
+                    <legend>Grille et edition</legend>
+
+                    <label class="check" for="grid">
+                        <input id="grid" type="checkbox" checked>
+                        Afficher la grille
+                    </label>
+
+                    <div class="field field--inline">
+                        <div class="field">
+                            <label for="grid-resolution">Resolution grille</label>
+                            <input id="grid-resolution" type="number" min="1" step="1" value="4">
+                        </div>
+
+                        <div class="field">
+                            <label for="padding">Padding</label>
+                            <input id="padding" type="number" min="16" step="1" value="40">
+                        </div>
+                    </div>
+
+                    <div class="field field--inline">
+                        <div class="field">
+                            <label for="snap">Snap</label>
+                            <input id="snap" type="number" min="0" step="1" value="1">
+                        </div>
+
+                        <div class="field">
+                            <label for="point-count">Points min.</label>
+                            <input id="point-count" type="number" min="2" step="1" value="5">
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset>
+                    <legend>Presets</legend>
+
+                    <div class="control-stack">
+                        <div class="field">
+                            <label for="preset">Preset</label>
+                            <select id="preset">
+                                <option value="envelope" selected>Envelope</option>
+                                <option value="ramp">Ramp</option>
+                                <option value="steps">Steps</option>
+                                <option value="locked">Locks</option>
+                            </select>
+                        </div>
+
+                        <div class="button-row">
+                            <button type="button" id="apply-preset">Appliquer</button>
+                            <button type="button" id="reset">Reinitialiser</button>
+                        </div>
+                    </div>
+                </fieldset>
+            </aside>
+        </section>
+
+        <pre id="state" aria-label="Etat pgraph"></pre>
+    </main>
+
+    <script src="./dist/pgraph.min.js"></script>
+    <script>
+        const initialPoints = [
+            { id: 'start', x: 0, y: 15, fixed: true },
+            { id: 'attack', x: 20, y: 82 },
+            { id: 'hold', x: 55, y: 62, lockX: true },
+            { id: 'release', x: 82, y: 28 },
+            { id: 'end', x: 100, y: 45, fixed: true },
+        ];
+
+        const presets = {
+            envelope: initialPoints,
+            ramp: [
+                { id: 'low', x: 0, y: 10, fixed: true },
+                { id: 'mid', x: 35, y: 42 },
+                { id: 'high', x: 70, y: 90 },
+                { id: 'end', x: 100, y: 100, fixed: true },
+            ],
+            steps: [
+                { id: 'start', x: 0, y: 20, fixed: true },
+                { id: 'step-a', x: 25, y: 70, lockY: true },
+                { id: 'step-b', x: 50, y: 35, lockY: true },
+                { id: 'step-c', x: 75, y: 85, lockY: true },
+                { id: 'end', x: 100, y: 45, fixed: true },
+            ],
+            locked: [
+                { id: 'start', x: 0, y: 30, fixed: true },
+                { id: 'x-locked', x: 30, y: 80, lockX: true },
+                { id: 'free', x: 60, y: 35 },
+                { id: 'y-locked', x: 82, y: 70, lockY: true },
+                { id: 'end', x: 100, y: 20, fixed: true },
+            ],
+        };
+
+        const graphElement = document.querySelector('#graph');
+        const curveElement = document.querySelector('#curve');
+        const minXElement = document.querySelector('#min-x');
+        const maxXElement = document.querySelector('#max-x');
+        const minYElement = document.querySelector('#min-y');
+        const maxYElement = document.querySelector('#max-y');
+        const labelXElement = document.querySelector('#label-x');
+        const labelYElement = document.querySelector('#label-y');
+        const showMinMaxElement = document.querySelector('#show-minmax');
+        const axisGraduationElement = document.querySelector('#axis-graduation');
+        const axisResolutionElement = document.querySelector('#axis-resolution');
+        const gridElement = document.querySelector('#grid');
+        const gridResolutionElement = document.querySelector('#grid-resolution');
+        const paddingElement = document.querySelector('#padding');
+        const snapElement = document.querySelector('#snap');
+        const pointCountElement = document.querySelector('#point-count');
+        const xValueElement = document.querySelector('#x-value');
+        const xLabelElement = document.querySelector('#x-label');
+        const evaluationElement = document.querySelector('#evaluation');
+        const stateElement = document.querySelector('#state');
+        const presetElement = document.querySelector('#preset');
+        const applyPresetElement = document.querySelector('#apply-preset');
+        const resetElement = document.querySelector('#reset');
+
+        const graph = createPGraph(graphElement, {
+            minX: 0,
+            maxX: 100,
+            minY: 0,
+            maxY: 100,
+            curve: curveElement.value,
+            padding: 40,
+            grid: true,
+            gridResolution: 4,
+            labelX: 'Temps',
+            labelY: 'Valeur',
+            showMinMax: true,
+            axisGraduation: true,
+            axisResolution: 25,
+            pointCount: 5,
+            snap: 1,
+            points: initialPoints,
+        });
+
+        function numericValue(element, fallback) {
+            const value = Number(element.value);
+
+            return Number.isFinite(value) ? value : fallback;
+        }
+
+        function nullablePositiveValue(element) {
+            const value = Number(element.value);
+
+            return Number.isFinite(value) && value > 0 ? value : null;
+        }
+
+        function currentBounds() {
+            let minX = numericValue(minXElement, 0);
+            let maxX = numericValue(maxXElement, 100);
+            let minY = numericValue(minYElement, 0);
+            let maxY = numericValue(maxYElement, 100);
+
+            if (minX >= maxX) {
+                maxX = minX + 1;
+                maxXElement.value = String(maxX);
+            }
+
+            if (minY >= maxY) {
+                maxY = minY + 1;
+                maxYElement.value = String(maxY);
+            }
+
+            return { minX, maxX, minY, maxY };
+        }
+
+        function currentConfig() {
+            const bounds = currentBounds();
+
+            return {
+                ...bounds,
+                curve: curveElement.value,
+                padding: numericValue(paddingElement, 40),
+                grid: gridElement.checked,
+                gridResolution: numericValue(gridResolutionElement, 4),
+                labelX: labelXElement.value,
+                labelY: labelYElement.value,
+                showMinMax: showMinMaxElement.checked,
+                axisGraduation: axisGraduationElement.checked,
+                axisResolution: nullablePositiveValue(axisResolutionElement),
+                pointCount: nullablePositiveValue(pointCountElement),
+                snap: nullablePositiveValue(snapElement),
+            };
+        }
+
+        function syncEvaluationRange() {
+            const { minX, maxX } = currentBounds();
+            const currentX = numericValue(xValueElement, minX);
+            const nextX = Math.min(Math.max(currentX, minX), maxX);
+
+            xValueElement.min = String(minX);
+            xValueElement.max = String(maxX);
+            xValueElement.value = String(nextX);
+        }
+
+        function applyConfig() {
+            syncEvaluationRange();
+            graph.setConfig(currentConfig());
+            updateDemo();
+        }
+
+        function clonePoints(points) {
+            return points.map((point) => ({ ...point }));
+        }
+
+        function applyPreset() {
+            graph.setConfig({
+                ...currentConfig(),
+                points: clonePoints(presets[presetElement.value]),
+            });
+            updateDemo();
+        }
+
+        function updateDemo() {
+            const x = Number(xValueElement.value);
+            const y = graph.evaluate(x);
+
+            xLabelElement.textContent = String(x);
+            evaluationElement.textContent = `Y = ${y.toFixed(1)}`;
+            stateElement.textContent = JSON.stringify(graph.getState(), null, 4);
+        }
+
+        [
+            curveElement,
+            minXElement,
+            maxXElement,
+            minYElement,
+            maxYElement,
+            labelXElement,
+            labelYElement,
+            showMinMaxElement,
+            axisGraduationElement,
+            axisResolutionElement,
+            gridElement,
+            gridResolutionElement,
+            paddingElement,
+            snapElement,
+            pointCountElement,
+        ].forEach((element) => {
+            element.addEventListener('input', applyConfig);
+            element.addEventListener('change', applyConfig);
+        });
+
+        xValueElement.addEventListener('input', updateDemo);
+        applyPresetElement.addEventListener('click', applyPreset);
+
+        resetElement.addEventListener('click', () => {
+            curveElement.value = 'smooth';
+            minXElement.value = '0';
+            maxXElement.value = '100';
+            minYElement.value = '0';
+            maxYElement.value = '100';
+            labelXElement.value = 'Temps';
+            labelYElement.value = 'Valeur';
+            showMinMaxElement.checked = true;
+            axisGraduationElement.checked = true;
+            axisResolutionElement.value = '25';
+            gridElement.checked = true;
+            gridResolutionElement.value = '4';
+            paddingElement.value = '40';
+            snapElement.value = '1';
+            pointCountElement.value = '5';
+            presetElement.value = 'envelope';
+            xValueElement.value = '42';
+            syncEvaluationRange();
+            graph.setConfig({
+                ...currentConfig(),
+                points: clonePoints(initialPoints),
+            });
+            updateDemo();
+        });
+
+        graph.on('input', updateDemo);
+        graph.on('change', updateDemo);
+
+        updateDemo();
+    </script>
+</body>
+</html>
